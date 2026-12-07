@@ -1,0 +1,54 @@
+name: Cargo Test Action
+description: A GitHub Action to run the tests of a Cargo workspace on a macOS runner and report them
+
+inputs:
+  working-directory:
+    description: "Directory with the Cargo.toml of the workspace"
+    required: false
+    default: "."
+  cargo-arguments:
+    description: "Space-separated arguments added to cargo test, such as --locked"
+    required: false
+    default: "--locked"
+  coverage:
+    description: "Measure coverage with cargo-llvm-cov and send it to Codecov"
+    required: false
+    default: "false"
+  codecov-token:
+    description: "Token for Codecov. Needed when coverage is true"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: "Run cargo test"
+      if: ${{ inputs.coverage != 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CARGO_ARGUMENTS: ${{ inputs.cargo-arguments }}
+        SUMMARY: ${{ github.step_summary }}
+      run: '"$GITHUB_ACTION_PATH/scripts/test.sh"'
+
+    - name: "Install cargo-llvm-cov"
+      if: ${{ inputs.coverage == 'true' }}
+      shell: bash
+      run: brew install cargo-llvm-cov
+
+    - name: "Run cargo test with coverage"
+      if: ${{ inputs.coverage == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CARGO_ARGUMENTS: ${{ inputs.cargo-arguments }}
+        SUMMARY: ${{ github.step_summary }}
+        CARGO_COMMAND: "llvm-cov --lcov --output-path lcov.info"
+      run: '"$GITHUB_ACTION_PATH/scripts/test.sh"'
+
+    - name: "Send coverage to Codecov"
+      if: ${{ inputs.coverage == 'true' && !cancelled() }}
+      uses: codecov/codecov-action@v5
+      with:
+        token: ${{ inputs.codecov-token }}
+        files: ${{ inputs.working-directory }}/lcov.info
