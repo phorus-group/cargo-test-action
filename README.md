@@ -30,7 +30,7 @@ the step summary.
 ```yaml
 - uses: phorus-group/cargo-test-action@main
   with:
-    working-directory: compatdb
+    working-directory: rust
     coverage: true
     codecov-token: ${{ secrets.CODECOV_TOKEN }}
 ```
