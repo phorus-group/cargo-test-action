@@ -9,21 +9,11 @@ the step summary.
 
 ## Table of contents
 
-- [What this action does](#what-this-action-does)
 - [Usage](#usage)
 - [Inputs](#inputs)
 - [Building and contributing](#building-and-contributing)
 
 ---
-
-## What this action does
-
-- Runs `cargo test --no-fail-fast` with the arguments of `cargo-arguments` in `working-directory`.
-- Adds the passed, failed and ignored tests of every test binary and writes them with the exit code
-  to the step summary.
-- With `coverage: true`, installs `cargo-llvm-cov` with Homebrew, runs the tests through
-  `cargo llvm-cov --lcov` and sends `lcov.info` to Codecov.
-- Fails when a test fails.
 
 ## Usage
 
@@ -46,7 +36,7 @@ the step summary.
 
 ## Building and contributing
 
-`tests/run.sh` runs the test script on the fixture crate in `tests/fixture`.
+Run the tests with `tests/run.sh`.
 
 ## Authors and acknowledgment
 
